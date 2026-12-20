@@ -11,7 +11,7 @@ license: Apache-2.0
 Follow this mandatory workflow when investigating a CAPA, planning a regulated fix, verifying audit readiness, or submitting AI-assisted code changes.
 
 ## 1. Pre-Flight Safety & Drift Check
-1. Call `get-active-capa-context` with `{ capaKey }` before making code or process changes.
+1. Call `get-active-capa-context` with `{ capaKeyOrIssueKey }` before making code or process changes (accepts CAPA keys like `CAPA-101` or Jira issue keys like `MED-8`).
 2. Call `verify-sop-drift` with `{ capaKey }` to confirm linked Confluence SOP/DHF pages match their pinned SHA-256 baselines.
 3. If `initialRpn >= 200` (**CRITICAL**) or `driftStatus` is `DRIFT_DETECTED`, alert the user immediately before modifying code.
 
@@ -27,13 +27,13 @@ All 8 tools are read-only (`GET`) except `record-ai-provenance` (`CREATE`).
 
 | Tool Key | Method | Parameters | Purpose |
 | --- | --- | --- | --- |
-| `get-active-capa-context` | `GET` | `{ capaKey: string }` | Load CAPA record, policy pack, FMEA, fault-tree counts, SOP drift summary, and AI provenance status. |
-| `evaluate-capa-gate` | `GET` | `{ capaKey: string, targetState?: CapaFsmState }` | Run deterministic policy gate for `targetState` (defaults to the next lifecycle state). |
+| `get-active-capa-context` | `GET` | `{ capaKeyOrIssueKey: string }` | Load CAPA record, policy pack, FMEA, fault-tree counts, SOP drift summary, and AI provenance status by CAPA key (e.g. `CAPA-101`) or linked Jira issue key (e.g. `MED-8`). |
+| `evaluate-capa-gate` | `GET` | `{ capaKey: string, toState?: CapaFsmState }` | Run deterministic policy gate for `toState` (defaults to the next lifecycle state). |
 | `validate-fault-tree-rca` | `GET` | `{ capaKey: string }` | Validate Fault-Tree DAG depth, cycles, orphans, systemic nodes, and anti-superficial phrasing. |
 | `check-recurrence-clusters` | `GET` | `{ componentKey?: string, windowDays?: number }` | Compute rolling 30/90-day nonconformance recurrence clusters and escalation flags. |
 | `verify-sop-drift` | `GET` | `{ capaKey: string }` | Compare pinned baseline vs. latest SHA-256 digests for linked Confluence SOP/DHF pages. |
 | `verify-audit-ledger-chain` | `GET` | `{ capaKey: string }` | Cryptographically verify the append-only SHA-256 hash-chained audit ledger (`chainValid`, `headHash`). |
-| `record-ai-provenance` | `CREATE` | `{ capaKey: string, agentName: string, modelId: string, promptDigestSha256: string, testsPassed: boolean, summary: string, filesTouched?: string[], jiraIssueKey?: string }` | Persist an AI-coding attestation (`submitterAccountId` is derived strictly from Forge `context.accountId`) and append `AI_PROVENANCE_ATTESTED` to the ledger. |
+| `record-ai-provenance` | `CREATE` | `{ capaKey: string, agentName: string, modelId: string, promptDigestSha256: string, testsPassed: boolean, summary: string, filesTouched?: string, jiraIssueKey?: string }` | Persist an AI-coding attestation (`filesTouched` is a comma-separated string of relative file paths; `submitterAccountId` is derived strictly from Forge `context.accountId`) and append `AI_PROVENANCE_ATTESTED` to the ledger. |
 | `draft-audit-packet` | `GET` | `{ capaKey: string }` | Return a complete read-only `EvidencePacket` with gate verdict, ledger entries, and integrity report. |
 
 ## 4. AI-Coding Provenance Rules (`record-ai-provenance`)

@@ -95,6 +95,11 @@ modules:
         evidence assistant."
       icon: resource:app-icons;capalattice-icon.svg
       prompt: resource:agent-prompts;qa-investigator.txt
+      conversationStarters:
+        - "Audit CAPA-101 for FDA QMSR blocking defects"
+        - "Show recurring complaint clusters needing escalation"
+        - "Check if linked Confluence SOPs have drifted"
+        - "Draft a verified audit evidence briefing for CAPA-102"
       skills:
         - capa-readiness-audit
       actions:

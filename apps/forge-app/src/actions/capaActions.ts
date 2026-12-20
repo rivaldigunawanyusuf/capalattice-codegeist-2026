@@ -47,16 +47,18 @@ export interface ForgeActionContext {
 }
 
 export interface CapaKeyPayload {
-  capaKey: string;
+  capaKey?: string;
+  capaKeyOrIssueKey?: string;
 }
 
 export interface EvaluateCapaGatePayload extends CapaKeyPayload {
+  toState?: CapaFsmState;
   targetState?: CapaFsmState;
 }
 
 export interface CheckRecurrenceClustersPayload {
   componentKey?: string;
-  windowDays?: number;
+  windowDays?: number | string;
 }
 
 export interface RecordAiProvenancePayload extends CapaKeyPayload {
@@ -65,7 +67,7 @@ export interface RecordAiProvenancePayload extends CapaKeyPayload {
   promptDigestSha256: string;
   testsPassed: boolean;
   summary: string;
-  filesTouched?: string[];
+  filesTouched?: string | string[];
   jiraIssueKey?: string;
 }
 
@@ -204,16 +206,26 @@ function requireSha256LowerHex(value: unknown): string {
 }
 
 function validateFilesTouched(value: unknown): string[] {
-  if (value === undefined || value === null) {
+  if (value === undefined || value === null || value === '') {
     return [];
   }
-  if (!Array.isArray(value)) {
-    throw new Error('Invalid parameter "filesTouched": expected an array of relative file paths.');
-  }
-  if (value.length > MAX_FILES_TOUCHED) {
+  const items: unknown[] =
+    typeof value === 'string'
+      ? value
+          .split(',')
+          .map((part) => part.trim())
+          .filter((part) => part.length > 0)
+      : Array.isArray(value)
+        ? value
+        : (() => {
+            throw new Error(
+              'Invalid parameter "filesTouched": expected a comma-separated string or array of relative file paths.',
+            );
+          })();
+  if (items.length > MAX_FILES_TOUCHED) {
     throw new Error(`Invalid parameter "filesTouched": exceeds maximum of ${MAX_FILES_TOUCHED} entries.`);
   }
-  return value.map((entry, idx) => {
+  return items.map((entry, idx) => {
     const cleaned = requireNonEmptyString(entry, `filesTouched[${idx}]`, MAX_FILE_PATH_LENGTH);
     if (/[\r\n]/.test(cleaned)) {
       throw new Error(`Invalid parameter "filesTouched[${idx}]": file path must not contain newlines.`);
@@ -232,8 +244,15 @@ function validateSummaryNoCodeDump(value: unknown): string {
   return summary;
 }
 
-function requireCallerAccountId(context?: ForgeActionContext): string {
-  const accountId = context?.accountId ?? context?.principal?.accountId;
+function requireCallerAccountId(context?: ForgeActionContext, payload?: unknown): string {
+  const payloadContextAccountId =
+    payload &&
+    typeof payload === 'object' &&
+    'context' in payload &&
+    typeof (payload as { context?: { accountId?: unknown } }).context?.accountId === 'string'
+      ? (payload as { context?: { accountId?: string } }).context?.accountId
+      : undefined;
+  const accountId = context?.accountId ?? context?.principal?.accountId ?? payloadContextAccountId;
   if (typeof accountId !== 'string' || accountId.trim().length === 0) {
     throw new Error(
       'Authenticated Atlassian accountId is required in Forge context for 21 CFR Part 11 attribution.',
@@ -243,20 +262,41 @@ function requireCallerAccountId(context?: ForgeActionContext): string {
 }
 
 function validateWindowDays(value: unknown): number {
-  if (value === undefined || value === null) {
+  if (value === undefined || value === null || value === '') {
     return 90;
   }
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 365) {
+  const coerced =
+    typeof value === 'string' && /^-?\d+$/.test(value.trim()) ? Number(value.trim()) : value;
+  if (typeof coerced !== 'number' || !Number.isInteger(coerced) || coerced < 1 || coerced > 365) {
     throw new Error('Invalid parameter "windowDays": expected an integer between 1 and 365.');
   }
-  return value;
+  return coerced;
 }
 
-async function requireCapa(repo: CapaRepository, rawKey: unknown): Promise<CapaRecord> {
-  const capaKey = requireNonEmptyString(rawKey, 'capaKey', 32);
-  const capa = await repo.getCapaByKey(capaKey);
+async function requireCapa(
+  repo: CapaRepository,
+  payloadOrRawKey: CapaKeyPayload | unknown,
+): Promise<CapaRecord> {
+  const rawKey =
+    payloadOrRawKey && typeof payloadOrRawKey === 'object'
+      ? ((payloadOrRawKey as CapaKeyPayload).capaKeyOrIssueKey ??
+          (payloadOrRawKey as CapaKeyPayload).capaKey)
+      : payloadOrRawKey;
+  const key = requireNonEmptyString(rawKey, 'capaKey', 32);
+  const upperKey = key.toUpperCase();
+
+  let capa = await repo.getCapaByKey(key);
+  if (!capa && upperKey !== key) {
+    capa = await repo.getCapaByKey(upperKey);
+  }
   if (!capa) {
-    throw new Error(`CAPA record not found for key "${capaKey}".`);
+    capa = await repo.getCapaByJiraIssueKey(key);
+  }
+  if (!capa && upperKey !== key) {
+    capa = await repo.getCapaByJiraIssueKey(upperKey);
+  }
+  if (!capa) {
+    throw new Error(`CAPA record not found for key "${key}".`);
   }
   return capa;
 }
@@ -328,7 +368,7 @@ export function createActionHandlers(deps: ActionDeps): CapaActionHandlers {
     payload: CapaKeyPayload,
     _context?: ForgeActionContext,
   ): Promise<ActiveCapaContextResponse> {
-    const capa = await requireCapa(repo, payload?.capaKey);
+    const capa = await requireCapa(repo, payload);
     const [faultTreeNodes, fmeaAssessments, sopSnapshots, aiProvenance] = await Promise.all([
       repo.listFaultTreeNodes(capa.id),
       repo.listFmeaAssessments(capa.id),
@@ -399,13 +439,16 @@ export function createActionHandlers(deps: ActionDeps): CapaActionHandlers {
     payload: EvaluateCapaGatePayload,
     context?: ForgeActionContext,
   ): Promise<GateEvaluationResult> {
-    const capa = await requireCapa(repo, payload?.capaKey);
+    const capa = await requireCapa(repo, payload);
     const allowedNext = getAllowedNextStates(capa.fsmState);
+    const requestedState = payload?.toState ?? payload?.targetState;
     const targetState: CapaFsmState =
-      payload?.targetState !== undefined ? payload.targetState : (allowedNext[0] ?? capa.fsmState);
+      requestedState !== undefined && requestedState !== ('' as CapaFsmState)
+        ? requestedState
+        : (allowedNext[0] ?? capa.fsmState);
 
     if (!VALID_FSM_STATES.has(targetState)) {
-      throw new Error(`Invalid parameter "targetState": "${String(targetState)}" is not a valid CAPA FSM state.`);
+      throw new Error(`Invalid parameter "toState": "${String(targetState)}" is not a valid CAPA FSM state.`);
     }
 
     const [faultTreeNodes, fmeaAssessments, sopSnapshots, aiProvenance, allEvents] =
@@ -437,7 +480,7 @@ export function createActionHandlers(deps: ActionDeps): CapaActionHandlers {
     payload: CapaKeyPayload,
     _context?: ForgeActionContext,
   ): Promise<ValidateFaultTreeRcaResponse> {
-    const capa = await requireCapa(repo, payload?.capaKey);
+    const capa = await requireCapa(repo, payload);
     const nodes = await repo.listFaultTreeNodes(capa.id);
     const pack = getPolicyPack(capa.policyPackId);
     const result = validateFaultTree(nodes, pack, capa.rootCauseSummary);
@@ -533,7 +576,7 @@ export function createActionHandlers(deps: ActionDeps): CapaActionHandlers {
     payload: CapaKeyPayload,
     _context?: ForgeActionContext,
   ): Promise<VerifySopDriftResponse> {
-    const capa = await requireCapa(repo, payload?.capaKey);
+    const capa = await requireCapa(repo, payload);
     const checkedAtUtc = now();
     const driftResult = await checkCapaSopDrift(repo, capa.id, undefined, checkedAtUtc);
     const snapshots = driftResult.snapshots;
@@ -556,7 +599,7 @@ export function createActionHandlers(deps: ActionDeps): CapaActionHandlers {
     payload: CapaKeyPayload,
     _context?: ForgeActionContext,
   ): Promise<ChainVerificationReport> {
-    const capa = await requireCapa(repo, payload?.capaKey);
+    const capa = await requireCapa(repo, payload);
     const entries = await repo.listAuditLedger(capa.id);
     return verifyDomainAuditLedgerChain(capa.capaKey, entries, GENESIS_PREV_HASH, now());
   }
@@ -566,8 +609,8 @@ export function createActionHandlers(deps: ActionDeps): CapaActionHandlers {
     context?: ForgeActionContext,
   ): Promise<RecordAiProvenanceResponse> {
     // 21 CFR Part 11: submitterAccountId MUST come exclusively from Forge context.
-    const submitterAccountId = requireCallerAccountId(context);
-    const capa = await requireCapa(repo, payload?.capaKey);
+    const submitterAccountId = requireCallerAccountId(context, payload);
+    const capa = await requireCapa(repo, payload);
 
     const agentName = requireNonEmptyString(payload?.agentName, 'agentName', 64);
     const modelId = requireNonEmptyString(payload?.modelId, 'modelId', 96);
@@ -639,7 +682,7 @@ export function createActionHandlers(deps: ActionDeps): CapaActionHandlers {
     payload: CapaKeyPayload,
     _context?: ForgeActionContext,
   ): Promise<DraftAuditPacketResponse> {
-    const capa = await requireCapa(repo, payload?.capaKey);
+    const capa = await requireCapa(repo, payload);
     const built = await buildEvidencePacket(repo, capa.capaKey, now());
     return {
       readOnly: true,

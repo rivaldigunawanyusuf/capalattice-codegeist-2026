@@ -1,3 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import yaml from 'js-yaml';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { verifyAuditLedgerChain, GENESIS_PREV_HASH } from '@capalattice/domain-rules';
 import { createActionHandlers } from '../src/actions/index.js';
@@ -219,5 +223,61 @@ describe('Rovo / MCP 8-tool action handlers E2E (TiDB strict mock)', () => {
     expect(draft.packet.integrity.chainValid).toBe(true);
     expect(draft.packet.auditLedger).toHaveLength(5);
     expect(() => JSON.stringify(draft)).not.toThrow();
+  });
+
+  it('9. accepts canonical manifest.yml input keys, Jira issue key fallback, comma-separated filesTouched, and string windowDays', async () => {
+    const manifestPath = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      '../manifest.yml',
+    );
+    const manifest = yaml.load(fs.readFileSync(manifestPath, 'utf8')) as {
+      modules?: {
+        action?: Array<{ key: string; inputs?: Record<string, unknown> }>;
+      };
+    };
+    const actionMap = new Map(
+      (manifest.modules?.action ?? []).map((a) => [a.key, Object.keys(a.inputs ?? {})]),
+    );
+
+    expect(actionMap.get('get-active-capa-context')).toContain('capaKeyOrIssueKey');
+    expect(actionMap.get('evaluate-capa-gate')).toContain('toState');
+    expect(actionMap.get('record-ai-provenance')).toContain('filesTouched');
+
+    // get-active-capa-context works with canonical manifest key (CAPA key and Jira issue key)
+    const byCapaKey = await handlers.getActiveCapaContext({ capaKeyOrIssueKey: 'CAPA-101' });
+    expect(byCapaKey.capa.capaKey).toBe('CAPA-101');
+    const byJiraKey = await handlers.getActiveCapaContext({
+      capaKeyOrIssueKey: byCapaKey.capa.jiraIssueKey!.toLowerCase(),
+    });
+    expect(byJiraKey.capa.capaKey).toBe('CAPA-101');
+
+    // evaluate-capa-gate works with canonical manifest key `toState`
+    const gateManifest = await handlers.evaluateCapaGate({
+      capaKey: 'CAPA-101',
+      toState: 'CLOSED',
+    });
+    expect(gateManifest.toState).toBe('CLOSED');
+    expect(gateManifest.allowed).toBe(false);
+
+    // check-recurrence-clusters accepts stringified integer windowDays
+    const rec = await handlers.checkRecurrenceClusters({ windowDays: '30' });
+    expect(rec.windowDays).toBe(30);
+
+    // record-ai-provenance accepts comma-separated string filesTouched and payload.context fallback
+    const recorded = await handlers.recordAiProvenance(
+      {
+        capaKey: 'CAPA-204',
+        agentName: 'Claude Code',
+        modelId: 'claude-sonnet-4',
+        promptDigestSha256: VALID_DIGEST,
+        testsPassed: true,
+        summary: 'Verified manifest contract parity for AI provenance.',
+        filesTouched: 'src/a.ts, src/b.ts',
+      },
+      { accountId: 'acc-context-verified' },
+    );
+    expect(recorded.recorded).toBe(true);
+    expect(recorded.attestation.filesTouched).toEqual(['src/a.ts', 'src/b.ts']);
+    expect(recorded.ledgerEventType).toBe('AI_PROVENANCE_ATTESTED');
   });
 });
