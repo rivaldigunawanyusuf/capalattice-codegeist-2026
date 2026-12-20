@@ -2,6 +2,17 @@
 
 All notable changes to CapaLattice are documented in this file.
 
+## [1.1.0] - 2026-12-20
+
+### Added
+- **Interactive SVG Fault-Tree DAG Diagram:** Added a native `@atlaskit/tokens` hierarchical SVG causal diagram inside `FaultTreeEditor` in the Jira Issue Panel (with `Graph + List` / `List Only` toggle), highlighting flagged `"human error"` leaves in dashed danger borders and systemic barriers in success borders across light and dark Atlassian themes.
+- **Rovo Conversation Starters:** Added four curated `conversationStarters` to the `CapaLattice QA Investigator` `rovo:agent` module for instant guided audits inside Rovo Chat.
+- **Manifest Contract Parity E2E Test:** Added an automated E2E check parsing `apps/forge-app/manifest.yml` to verify every action input key and type matches the runtime handlers.
+
+### Fixed
+- **Rovo / Atlassian MCP (`rovo:mcp`) Parameter Alignment:** Aligned all 8 action handlers with canonical `manifest.yml` input names (`capaKeyOrIssueKey` with automatic Jira issue key lookup, `toState` on `evaluate-capa-gate`, comma-separated string support for `filesTouched` on `record-ai-provenance`, numeric string coercion for `windowDays`, and defensive `context.accountId` extraction) while keeping backward-compatible aliases.
+- **`SKILL.md` 1:1 Schema Sync:** Updated `apps/forge-app/skills/capa-readiness-audit/SKILL.md` parameter docs to match `manifest.yml` identically.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added
