@@ -1,0 +1,27 @@
+{
+  "name": "capalattice-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CapaLattice: 100% native Atlassian Forge closed-loop CAPA, FMEA risk-escalation, and AI-provenance governance engine.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @capalattice/domain-rules && npm run build -w @capalattice/ui && npm run build -w @capalattice/forge-app",
+    "test": "npm test -w @capalattice/domain-rules && npm test -w @capalattice/forge-app",
+    "typecheck": "npm run typecheck -w @capalattice/domain-rules && npm run typecheck -w @capalattice/ui && npm run typecheck -w @capalattice/forge-app",
+    "verify:invariants": "node scripts/verify_invariants.mjs",
+    "edition:judge": "node scripts/switch_edition.mjs judge",
+    "edition:marketplace": "node scripts/switch_edition.mjs marketplace"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "js-yaml": "^4.1.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

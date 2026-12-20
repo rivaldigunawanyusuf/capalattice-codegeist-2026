@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+.env.deploy.local
+!.env.deploy.local.example
+.DS_Store
+*.log
+*.tsbuildinfo
+apps/forge-app/static/custom-ui/*
+!apps/forge-app/static/custom-ui/.gitkeep
+
+# Local CI workflow and private submission/video studio tooling
+.github/workflows/ci.yml
+submission/
+video-studio/
