@@ -30,7 +30,7 @@ Modern regulated engineering teams face two converging pressures: quality regula
 1. **7-State CAPA FSM & Workflow Validator (`jira:workflowValidator`)**
    Enforces deterministic lifecycle gating across Jira transitions (`INITIATED` through `CLOSED`) with a native lambda validator and Custom UI configuration dialog. Blocks invalid transitions with exact regulatory clause citations and actionable remediation steps.
 2. **Anti-"Human Error" Fault-Tree DAG Validator**
-   Validates root-cause trees for cycles (3-color DFS), orphan links, minimum causal depth, and systemic barrier categories (`DESIGN`, `PROCESS`, `TOOLING`, `TEST_GAP`, `SOP_GAP`). Rejects superficial operator-blame conclusions such as `"human error"` or `"retrain operator"`.
+   Includes a native `@atlaskit/tokens` **Interactive SVG Fault-Tree DAG Diagram** (`Graph + List` toggle inside the Jira Issue Panel, synced across light and dark Atlassian themes) that validates root-cause trees for cycles (3-color DFS), orphan links, minimum causal depth, and systemic barrier categories (`DESIGN`, `PROCESS`, `TOOLING`, `TEST_GAP`, `SOP_GAP`). Rejects superficial operator-blame conclusions such as `"human error"` or `"retrain operator"`.
 3. **FMEA RPN (`S x O x D`) & Rolling 30/90-Day Recurrence Radar**
    Persists Initial and Residual FMEA assessments inside Forge SQL (TiDB) and aggregates rolling 30-day and 90-day nonconformance clusters. Recurring failure patterns trigger automated escalation banners with 1-click CAPA promotion.
 4. **Confluence SOP SHA-256 Drift & Teamwork Graph Evidence Lattice**
@@ -74,6 +74,8 @@ Only the 64-character lowercase hex `promptDigestSha256`, model identifier, touc
 2. Select **CapaLattice** and enable **Expose tools to MCP-compatible apps**.
 3. Configure your MCP client with `https://mcp.atlassian.com/forge/<APP_ID>` and complete the OAuth 2.1 consent flow.
 
+> **Known Atlassian Multi-Product MCP Note (Developer Community Thread 103670):** If you enable *"Expose tools to MCP-compatible apps"* after installing both Jira and Confluence simultaneously, Atlassian's MCP gateway may temporarily block tool listing (`"not allowed to expose its tools over the external MCP endpoint"`). **Workaround:** Install Jira first, enable the Admin Hub MCP toggle while Jira-only, and then install Confluence afterwards.
+
 ### Exposed Tools (Synced 1:1 with `SKILL.md`)
 
 | Tool Key | Method | Purpose |
@@ -104,7 +106,8 @@ See the full [**Installation & Administration Guide (`docs/INSTALLATION.md`)**](
 
 1. Install **CapaLattice** on an Atlassian Cloud site (Jira required; Confluence recommended for live SOP drift tracking).
 2. Open any Jira project, click **CapaLattice** in the left sidebar, and click **Seed Regulated Sandbox**.
-   - **Optional:** Check *Also create live Jira issues & Confluence SOP sample pages* to provision real linked issues and SOP pages in your active project and Confluence space.
+   - **Optional:** Check *Also create live Jira issues & Confluence SOP sample pages* to provision real linked issues and SOP pages in your active project and Confluence space. On multi-space Enterprise sites, the seeder automatically resolves and locks onto the first writable Confluence space.
+   - **Rovo Chat:** On sites with Rovo enabled, open **CapaLattice QA Investigator** and click any of the 4 built-in conversation starters (for example, *"Audit CAPA-101 release readiness"*).
 3. Explore four pre-verified multi-vertical scenarios:
    - `CAPA-101` (**Blocked**, FDA QMSR / ISO 13485): Demonstrates superficial `"human error"` RCA, shallow Fault-Tree depth, SOP SHA-256 drift, and Part 11 Segregation-of-Duties blocking.
    - `CAPA-102` (**Ready to Close**, IEC 62304 Class B): Depth-3 systemic tree, residual RPN reduced `280 -> 56`, AI provenance attested, VoE window elapsed.

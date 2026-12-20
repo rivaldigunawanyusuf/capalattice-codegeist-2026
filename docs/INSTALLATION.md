@@ -19,7 +19,7 @@ This guide covers installing **CapaLattice** on Atlassian Cloud, self-deploying 
 
 ## Prerequisites
 
-- **Atlassian Cloud site:** Jira Cloud is required. Confluence Cloud on the same site is recommended to enable live SOP SHA-256 drift detection via `avi:confluence:updated:page` triggers.
+- **Atlassian Cloud site:** Jira Cloud is required. Confluence Cloud on the same site is recommended to enable live SOP SHA-256 drift detection via `avi:confluence:updated:page` triggers. Atlassian Rovo is recommended to invoke **CapaLattice QA Investigator** in Rovo Chat.
 - **Jira project type:** A **Company-managed** Jira project is required to attach `jira:workflowValidator` rules to workflow transitions. (The Issue Panel, Project Page, FMEA calculator, Recurrence Radar, Audit Ledger, and Sandbox Seeder work on both Company-managed and Team-managed projects.)
 - **Admin permissions:** Site or organization admin privileges are needed to install Forge apps and toggle external MCP access in Atlassian Administration.
 - **For self-deployment only:**
@@ -36,6 +36,7 @@ No CLI, external server, API key, or tunnel is required. CapaLattice runs 100% n
 1. Open your **Forge Distribution / Marketplace installation link** in a browser signed in as an Atlassian Cloud site admin.
 2. Select your target Atlassian Cloud site.
 3. Install the app for **both Jira and Confluence** so the Jira Issue Panel, Project Page, workflow validator, and Confluence SOP Seal byline are all active.
+   - **If you plan to use external Atlassian MCP (`rovo:mcp`):** See the multi-product workaround below (install Jira first, enable the Admin Hub MCP toggle while Jira-only, then install Confluence afterwards).
 4. Review and approve the requested scopes. Note that `manifest.yml` declares **zero `permissions.external`** egress entries.
 5. Verify installation:
    - Open any Jira project and confirm **CapaLattice** appears in the left sidebar navigation.
@@ -121,6 +122,9 @@ External MCP exposure is disabled by default on Atlassian Cloud sites. To connec
 1. Open **Atlassian Administration** (`https://admin.atlassian.com/`).
 2. Navigate to **Apps > Sites > `<your-site>` > Connected apps**.
 3. Select **CapaLattice** and enable **Expose tools to MCP-compatible apps**.
+
+> **Known Atlassian Multi-Product MCP Note (Developer Community Thread 103670):** If you enable *"Expose tools to MCP-compatible apps"* after installing both Jira and Confluence simultaneously, Atlassian's MCP gateway may temporarily block tool listing (`"not allowed to expose its tools over the external MCP endpoint"`). **Workaround:** Install Jira first, enable the Admin Hub MCP toggle while Jira-only, and then install Confluence afterwards.
+
 4. Copy your app's MCP endpoint:
 
 ```text
@@ -178,7 +182,14 @@ Local copy in this repository: [`apps/forge-app/skills/capa-readiness-audit/SKIL
 
 ### Use the Rovo QA Investigator Agent
 
-On Atlassian Cloud sites with Rovo enabled, the **CapaLattice QA Investigator** (`rovo:agent`) and reusable **`capa-readiness-audit`** (`rovo:skill`) are available automatically after installation. Every verdict returned by the agent delegates to deterministic `@capalattice/domain-rules` actions rather than free-form LLM guesses.
+On Atlassian Cloud sites with Rovo enabled, the **CapaLattice QA Investigator** (`rovo:agent`) and reusable **`capa-readiness-audit`** (`rovo:skill`) are available automatically after installation. It ships with 4 built-in conversation starters:
+
+- *"Audit CAPA-101 release readiness"*
+- *"Check recurring defect clusters in the last 30 days"*
+- *"Validate Fault-Tree RCA for CAPA-101"*
+- *"Draft Evidence Packet for CAPA-102"*
+
+Every verdict returned by the agent delegates to deterministic `@capalattice/domain-rules` actions rather than free-form LLM guesses, with plain ASCII/Unicode comparison operators (`>=`, `<=`).
 
 ---
 
@@ -227,5 +238,6 @@ forge uninstall -e production --site <your-site>.atlassian.net --product conflue
 | Cannot find **Add validator** in Jira workflows | Project is **Team-managed** instead of **Company-managed** | Use a Company-managed Jira project for `jira:workflowValidator` configuration. All other CapaLattice surfaces work in both project types. |
 | Live Confluence SOP pages were not created during seeding | Confluence is not installed or no accessible Confluence space exists | Install CapaLattice on the `confluence` product and ensure the active user can create pages in at least one Confluence space, then re-run seeding. |
 | External MCP client fails to connect or list tools | External MCP exposure defaults to OFF per site | Enable **Expose tools to MCP-compatible apps** under **Atlassian Administration > Apps > Sites > `<your-site>` > Connected apps > CapaLattice**. |
+| MCP gateway returns `"not allowed to expose its tools over the external MCP endpoint"` | Known Atlassian multi-product MCP bug (Developer Community Thread 103670) | Uninstall/install Jira first, enable the Admin Hub MCP toggle while Jira-only, and then install Confluence afterwards. |
 | `CapaLattice QA Investigator` does not appear in Rovo Chat | Site plan does not include Rovo Chat entitlement | Activate Rovo on the site to use Rovo Chat. Deterministic Forge actions and `rovo:mcp` remain independently testable. |
 | `forge deploy` reports edition mismatch | `manifest.yml` licensing flag does not match target App ID | Run `node scripts/switch_edition.mjs --check` and switch with `--edition=judge` or `--edition=marketplace` before deploying. |
