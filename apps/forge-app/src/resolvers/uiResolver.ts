@@ -313,30 +313,67 @@ function createLiveJiraAdapter(): SandboxJiraClient {
 }
 
 function createLiveConfluenceAdapter(): SandboxConfluenceClient {
+  const resolveSpaces = async () => {
+    try {
+      const userSpaces = await listConfluenceSpaces('user');
+      if (userSpaces.length > 0) return userSpaces;
+    } catch {
+      // Fall back to app-context space listing when user scope is unavailable.
+    }
+    return listConfluenceSpaces('app');
+  };
+
   return {
     listSpaces: async () => {
-      const spaces = await listConfluenceSpaces('app');
+      const spaces = await resolveSpaces();
       return spaces.map((s) => ({ id: s.id, key: s.key, name: s.name }));
     },
     createPage: async (input) => {
       let spaceId = input.spaceId;
       if (!spaceId && input.spaceKey) {
-        const spaces = await listConfluenceSpaces('app');
+        const spaces = await resolveSpaces();
         spaceId = spaces.find((s) => s.key === input.spaceKey)?.id;
       }
       if (!spaceId) {
         throw new Error('Could not resolve Confluence spaceId for sandbox page creation.');
       }
-      const created = await createConfluencePage(
-        {
-          spaceId,
-          title: input.title,
-          storageBody: input.bodyHtml,
-          status: 'current',
-        },
-        'user',
-      );
-      return { id: created.id, title: created.title, version: created.version };
+
+      const attemptCreate = async (title: string, authMode: 'user' | 'app') =>
+        createConfluencePage(
+          {
+            spaceId,
+            title,
+            storageBody: input.bodyHtml,
+            status: 'current',
+          },
+          authMode,
+        );
+
+      const attemptWithDuplicateRetry = async (authMode: 'user' | 'app') => {
+        try {
+          return await attemptCreate(input.title, authMode);
+        } catch (err) {
+          const status = (err as { status?: number })?.status;
+          const msg = err instanceof Error ? err.message : String(err);
+          if (status === 400 && /already exists/i.test(msg)) {
+            const suffix = Date.now().toString(36).slice(-4);
+            return await attemptCreate(`${input.title} (${suffix})`, authMode);
+          }
+          throw err;
+        }
+      };
+
+      try {
+        const created = await attemptWithDuplicateRetry('user');
+        return { id: created.id, title: created.title, version: created.version };
+      } catch (err) {
+        const status = (err as { status?: number })?.status;
+        if (status === 401 || status === 403 || status === 404) {
+          const created = await attemptWithDuplicateRetry('app');
+          return { id: created.id, title: created.title, version: created.version };
+        }
+        throw err;
+      }
     },
   };
 }

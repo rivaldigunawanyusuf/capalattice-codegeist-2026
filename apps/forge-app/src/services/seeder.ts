@@ -227,36 +227,57 @@ async function createOptionalLiveArtifacts(
 
   if (options.confluenceClient) {
     try {
-      let spaceKey = options.spaceKeyOverride?.trim();
-      let spaceId: string | undefined;
-      if (!spaceKey && typeof options.confluenceClient.listSpaces === 'function') {
+      const candidates: Array<{ id?: string; key: string }> = [];
+      const overrideKey = options.spaceKeyOverride?.trim();
+      if (overrideKey) {
+        candidates.push({ key: overrideKey });
+      } else if (typeof options.confluenceClient.listSpaces === 'function') {
         const spaces = await options.confluenceClient.listSpaces();
-        const first = spaces[0];
-        spaceKey = first?.key?.trim();
-        spaceId = first?.id?.trim();
+        for (const s of spaces.slice(0, 8)) {
+          const key = s.key?.trim();
+          const id = s.id?.trim();
+          if (key || id) {
+            candidates.push({ id, key: key || id || '' });
+          }
+        }
       }
-      if (!spaceKey && !spaceId) {
+
+      if (candidates.length === 0) {
         warnings.push('No active Confluence space detected; skipped creating sample SOP pages.');
-      } else {
-        summary.confluenceSpaceKey = spaceKey;
-        if (typeof options.confluenceClient.createPage === 'function') {
-          for (const scenario of capaScenarios) {
-            for (const sop of scenario.sopSnapshots) {
+      } else if (typeof options.confluenceClient.createPage === 'function') {
+        let resolvedSpace: { id?: string; key: string } | null = null;
+        for (const scenario of capaScenarios) {
+          for (const sop of scenario.sopSnapshots) {
+            const spacesToTry: Array<{ id?: string; key: string }> = resolvedSpace
+              ? [resolvedSpace]
+              : candidates;
+            let lastErr: unknown;
+            let createdPage: { id: string; title?: string; version?: number } | null = null;
+            for (const candidate of spacesToTry) {
               try {
-                const created = await options.confluenceClient.createPage({
-                  spaceKey,
-                  spaceId,
+                createdPage = await options.confluenceClient.createPage({
+                  spaceKey: candidate.key,
+                  spaceId: candidate.id,
                   title: `${sop.sopCode}: ${sop.sopTitle}`,
                   bodyHtml: `<p><strong>${sop.sopCode}</strong> (${scenario.capa.capaKey}) baseline v${sop.baselineVersion}.</p><p>Status: ${sop.driftStatus}</p>`,
                 });
-                summary.createdConfluencePages.push(created.id);
+                if (!resolvedSpace) {
+                  resolvedSpace = candidate;
+                  summary.confluenceSpaceKey = candidate.key;
+                }
+                break;
               } catch (err) {
-                warnings.push(
-                  `Failed to create live Confluence page for ${sop.sopCode}: ${
-                    err instanceof Error ? err.message : String(err)
-                  }`,
-                );
+                lastErr = err;
               }
+            }
+            if (createdPage) {
+              summary.createdConfluencePages.push(createdPage.id);
+            } else {
+              warnings.push(
+                `Failed to create live Confluence page for ${sop.sopCode}: ${
+                  lastErr instanceof Error ? lastErr.message : String(lastErr)
+                }`,
+              );
             }
           }
         }

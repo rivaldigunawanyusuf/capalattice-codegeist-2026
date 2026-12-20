@@ -262,4 +262,41 @@ describe('seeder E2E (TiDB strict mock)', () => {
     expect(mockSql.getTableRows('sop_snapshots')).toHaveLength(0);
     expect(mockSql.getTableRows('evidence_links')).toHaveLength(0);
   });
+
+  it('falls back across multi-space Confluence candidates when first space returns HTTP 404', async () => {
+    const calls: string[] = [];
+    const confluenceClient: SandboxConfluenceClient = {
+      listSpaces: async () => [
+        { id: 'sp-restricted', key: 'LOCKED', name: 'Restricted Space' },
+        { id: 'sp-writable', key: 'ENG', name: 'Engineering QMS' },
+      ],
+      createPage: async (input) => {
+        calls.push(`${input.spaceKey}:${input.title}`);
+        if (input.spaceKey === 'LOCKED') {
+          const err = new Error('HTTP 404 NOT_FOUND');
+          (err as { status?: number }).status = 404;
+          throw err;
+        }
+        return { id: `pg-${calls.length}`, title: input.title, version: 1 };
+      },
+    };
+
+    const result = await seedRegulatedSandbox(repo, {
+      actorAccountId: 'acc-judge-01',
+      nowIsoUtc: FIXED_NOW,
+      createLiveAtlassianArtifacts: true,
+      jiraClient: {
+        listProjects: async () => [{ key: 'PLAT', name: 'Platform' }],
+        createIssue: async (input) => ({ id: input.summary, key: 'PLAT-1' }),
+      },
+      confluenceClient,
+    });
+
+    expect(result.warnings).toEqual([]);
+    expect(result.liveArtifacts.confluenceSpaceKey).toBe('ENG');
+    expect(result.liveArtifacts.createdConfluencePages).toHaveLength(3);
+    // Only the very first SOP attempts LOCKED; the next two stick directly to ENG.
+    expect(calls.filter((c) => c.startsWith('LOCKED:'))).toHaveLength(1);
+    expect(calls.filter((c) => c.startsWith('ENG:'))).toHaveLength(3);
+  });
 });
