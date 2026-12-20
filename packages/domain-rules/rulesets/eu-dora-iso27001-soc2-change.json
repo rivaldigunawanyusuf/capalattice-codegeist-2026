@@ -1,0 +1,41 @@
+{
+  "policyPackId": "eu-dora-iso27001-soc2-change",
+  "version": "1.0.0",
+  "name": "EU DORA Art. 9(4)(e) / ISO 27001:2022 A.8.32 / SOC 2 CC8.1",
+  "effectiveDate": "2025-01-17",
+  "industry": "FinTech / Banking / Regulated Enterprise SaaS",
+  "rules": {
+    "minFaultTreeDepth": 2,
+    "requireSystemicNodeCategories": ["PROCESS", "DESIGN", "TOOLING", "TEST_GAP", "SOP_GAP"],
+    "bannedSuperficialRcaPhrases": [
+      "human error",
+      "fat finger",
+      "accidental deploy",
+      "hotfix applied",
+      "retrain engineer"
+    ],
+    "requireCycleFreeFaultTree": true,
+    "requireSegregationOfDuties": true,
+    "sodDisallowedSameActorPairs": [
+      ["investigatorAccountId", "qaApproverAccountId"],
+      ["implementerAccountId", "qaApproverAccountId"]
+    ],
+    "blockOnSopDrift": true,
+    "requireAiProvenanceWhenAiAssisted": true,
+    "requireAiTestsPassed": true,
+    "minVoeWindowDays": 7,
+    "residualRpnMaxWithoutRiskAcceptance": 150,
+    "requireResidualRpnReduction": true,
+    "requireZeroUnlinkedRecurrenceDuringVoe": true
+  },
+  "clauses": {
+    "RCA_SUPERFICIAL_HUMAN_ERROR": "EU DORA Art. 19 / ISO 27001 A.5.27",
+    "FAULT_TREE_CYCLE_DETECTED": "EU DORA Art. 19 Post-Incident Analysis",
+    "FAULT_TREE_DEPTH_TOO_SHALLOW": "EU DORA Art. 19 / SOC 2 CC7.5",
+    "SOP_DRIFT_DETECTED": "ISO 27001:2022 A.8.32 / EU DORA Art. 9(4)(e)",
+    "AI_PROVENANCE_MISSING": "EU DORA Art. 9(4)(e) Testing & Verification / SOC 2 CC8.1",
+    "SOD_VIOLATION_PART11": "ISO 27001:2022 A.5.3 / SOC 2 CC8.1 Authorization",
+    "VOE_WINDOW_ACTIVE": "EU DORA Art. 10–11 Post-Change Monitoring",
+    "RESIDUAL_RPN_EXCEEDS_CEILING": "EU DORA Art. 9 Risk Tolerance"
+  }
+}

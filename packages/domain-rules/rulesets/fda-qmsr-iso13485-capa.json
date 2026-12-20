@@ -1,0 +1,44 @@
+{
+  "policyPackId": "fda-qmsr-iso13485-capa",
+  "version": "1.0.0",
+  "name": "FDA QMSR (21 CFR Part 820) & ISO 13485:2016 CAPA",
+  "effectiveDate": "2026-02-02",
+  "industry": "MedTech / Life Sciences",
+  "rules": {
+    "minFaultTreeDepth": 2,
+    "requireSystemicNodeCategories": ["PROCESS", "DESIGN", "TOOLING", "TEST_GAP", "SOP_GAP"],
+    "bannedSuperficialRcaPhrases": [
+      "human error",
+      "operator error",
+      "user error",
+      "operator dismissed",
+      "retrain operator",
+      "retrained staff",
+      "be more careful",
+      "isolated incident"
+    ],
+    "requireCycleFreeFaultTree": true,
+    "requireSegregationOfDuties": true,
+    "sodDisallowedSameActorPairs": [
+      ["investigatorAccountId", "qaApproverAccountId"],
+      ["implementerAccountId", "qaApproverAccountId"]
+    ],
+    "blockOnSopDrift": true,
+    "requireAiProvenanceWhenAiAssisted": true,
+    "requireAiTestsPassed": true,
+    "minVoeWindowDays": 30,
+    "residualRpnMaxWithoutRiskAcceptance": 120,
+    "requireResidualRpnReduction": true,
+    "requireZeroUnlinkedRecurrenceDuringVoe": true
+  },
+  "clauses": {
+    "RCA_SUPERFICIAL_HUMAN_ERROR": "ISO 13485:2016 §8.5.2(c) / 21 CFR §820.100(a)(2)",
+    "FAULT_TREE_CYCLE_DETECTED": "ISO 13485:2016 §8.5.2(c)",
+    "FAULT_TREE_DEPTH_TOO_SHALLOW": "ISO 13485:2016 §8.5.2(c)",
+    "SOP_DRIFT_DETECTED": "ISO 13485:2016 §4.2.4 & §8.5.2(d)",
+    "AI_PROVENANCE_MISSING": "IEC 62304 §5.5 / FDA Computer Software Assurance (CSA)",
+    "SOD_VIOLATION_PART11": "21 CFR Part 11 §11.10(g) / ISO 13485 §8.5.2(e)",
+    "VOE_WINDOW_ACTIVE": "ISO 13485:2016 §8.5.2(f) / 21 CFR §820.100(a)(4)",
+    "RESIDUAL_RPN_EXCEEDS_CEILING": "ISO 14971:2019 §7.4"
+  }
+}

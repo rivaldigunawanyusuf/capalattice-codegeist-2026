@@ -1,0 +1,41 @@
+{
+  "policyPackId": "iec-62304-samd-change",
+  "version": "1.0.0",
+  "name": "IEC 62304 Medical Device Software (SaMD/SiMD) Change Control",
+  "effectiveDate": "2026-02-02",
+  "industry": "Medical Device Software / Diagnostics",
+  "rules": {
+    "minFaultTreeDepth": 2,
+    "requireSystemicNodeCategories": ["DESIGN", "TEST_GAP", "PROCESS", "TOOLING"],
+    "bannedSuperficialRcaPhrases": [
+      "human error",
+      "developer oversight",
+      "typo",
+      "fixed in patch",
+      "retrain developer"
+    ],
+    "requireCycleFreeFaultTree": true,
+    "requireSegregationOfDuties": true,
+    "sodDisallowedSameActorPairs": [
+      ["investigatorAccountId", "qaApproverAccountId"],
+      ["implementerAccountId", "qaApproverAccountId"]
+    ],
+    "blockOnSopDrift": true,
+    "requireAiProvenanceWhenAiAssisted": true,
+    "requireAiTestsPassed": true,
+    "minVoeWindowDays": 14,
+    "residualRpnMaxWithoutRiskAcceptance": 100,
+    "requireResidualRpnReduction": true,
+    "requireZeroUnlinkedRecurrenceDuringVoe": true
+  },
+  "clauses": {
+    "RCA_SUPERFICIAL_HUMAN_ERROR": "IEC 62304 Clause 9.3–9.5",
+    "FAULT_TREE_CYCLE_DETECTED": "IEC 62304 Clause 9.4",
+    "FAULT_TREE_DEPTH_TOO_SHALLOW": "IEC 62304 Clause 9.4",
+    "SOP_DRIFT_DETECTED": "IEC 62304 Clause 8.2 Configuration & Documentation",
+    "AI_PROVENANCE_MISSING": "IEC 62304 Clause 5.5–5.7 Verification & Traceability",
+    "SOD_VIOLATION_PART11": "IEC 62304 Clause 5.5.4 Independent Review (Class B/C)",
+    "VOE_WINDOW_ACTIVE": "IEC 62304 Clause 6.2 Software Maintenance",
+    "RESIDUAL_RPN_EXCEEDS_CEILING": "ISO 14971:2019 §7.4"
+  }
+}

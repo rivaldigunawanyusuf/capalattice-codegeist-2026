@@ -1,0 +1,16 @@
+{
+  "rulesetId": "fmea-recurrence-thresholds",
+  "version": "1.0.0",
+  "formula": "RPN = severity * occurrence * detectability (integer 1..10 each; range 1..1000)",
+  "riskBands": {
+    "LOW": { "min": 1, "max": 59 },
+    "MEDIUM": { "min": 60, "max": 119 },
+    "HIGH": { "min": 120, "max": 199 },
+    "CRITICAL": { "min": 200, "max": 1000 }
+  },
+  "recurrenceEscalation": {
+    "window30dMinCount": 3,
+    "window90dMinCount": 5,
+    "singleEventCriticalSeverityThreshold": 9
+  }
+}
