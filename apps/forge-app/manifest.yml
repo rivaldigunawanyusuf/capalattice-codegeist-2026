@@ -1,0 +1,345 @@
+app:
+  id: ari:cloud:ecosystem::app/dfddff6d-4b86-4877-8dc2-46d45118d00d
+  runtime:
+    name: nodejs26.x
+    architecture: arm64
+    memoryMB: 512
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  licensing:
+    enabled: false
+  rovo:
+    tag: capalat
+    description: Closed-loop CAPA, FMEA risk escalation, SOP drift & AI provenance tools.
+    keywords:
+      - capa
+      - fmea
+      - iso13485
+      - qmsr
+      - dora
+      - audit
+
+modules:
+  sql:
+    - key: main
+      engine: mysql
+
+  jira:issuePanel:
+    - key: capa-issue-panel
+      resource: issue-panel-ui
+      resolver:
+        function: fnUiResolver
+      title: "CapaLattice CAPA Gate"
+      icon: resource:app-icons;capalattice-icon.svg
+
+  jira:projectPage:
+    - key: capa-project-page
+      resource: project-page-ui
+      layout: blank
+      resolver:
+        function: fnUiResolver
+      title: "CapaLattice"
+      icon: resource:app-icons;capalattice-icon.svg
+
+  jira:workflowValidator:
+    - key: capa-transition-validator
+      name: "CapaLattice CAPA Gate Validator"
+      description: "Enforces deterministic 7-state CAPA FSM, Fault-Tree
+        anti-human-error RCA, SOP SHA-256 drift, AI provenance & Part 11 SoD
+        gates."
+      function: fnWorkflowValidator
+      projectTypes:
+        - company-managed
+        - team-managed
+      create:
+        resource: validator-cfg-ui
+      edit:
+        resource: validator-cfg-ui
+      view:
+        resource: validator-cfg-ui
+
+  confluence:contentBylineItem:
+    - key: capa-sop-byline
+      resource: byline-ui
+      resolver:
+        function: fnUiResolver
+      title: "CapaLattice SOP Seal"
+      icon: resource:app-icons;capalattice-icon.svg
+      viewportSize: large
+      viewportContainer: modal
+
+  trigger:
+    - key: capa-jira-issue-trigger
+      function: fnJiraIssueTrigger
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+    - key: capa-confluence-sop-trigger
+      function: fnConfluenceSopTrigger
+      events:
+        - avi:confluence:updated:page
+    - key: capa-app-lifecycle-trigger
+      function: fnMigrationTrigger
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+
+  rovo:agent:
+    - key: capalattice-qa-investigator
+      name: "CapaLattice QA Investigator"
+      description: "Regulated CAPA, FMEA risk escalation, SOP drift, and audit
+        evidence assistant."
+      icon: resource:app-icons;capalattice-icon.svg
+      prompt: resource:agent-prompts;qa-investigator.txt
+      skills:
+        - capa-readiness-audit
+      actions:
+        - get-active-capa-context
+        - evaluate-capa-gate
+        - validate-fault-tree-rca
+        - check-recurrence-clusters
+        - verify-sop-drift
+        - verify-audit-ledger-chain
+        - draft-audit-packet
+
+  rovo:skill:
+    - key: capa-readiness-audit
+      source:
+        dir: skills/capa-readiness-audit
+      dependencies:
+        tools:
+          - get-active-capa-context
+          - evaluate-capa-gate
+          - validate-fault-tree-rca
+          - check-recurrence-clusters
+          - verify-sop-drift
+          - verify-audit-ledger-chain
+          - record-ai-provenance
+          - draft-audit-packet
+
+  rovo:mcp:
+    - key: capalattice-mcp
+      name: "CapaLattice MCP"
+      tools:
+        - get-active-capa-context
+        - evaluate-capa-gate
+        - validate-fault-tree-rca
+        - check-recurrence-clusters
+        - verify-sop-drift
+        - verify-audit-ledger-chain
+        - record-ai-provenance
+        - draft-audit-packet
+
+  action:
+    - key: get-active-capa-context
+      name: "Get Active CAPA Context"
+      function: fnGetActiveCapaContext
+      actionVerb: GET
+      description: "Retrieve active CAPA record, policy pack, FMEA risk band, fault
+        tree, SOP baselines, AI provenance, and latest gate status by CAPA key
+        or Jira issue key."
+      inputs:
+        capaKeyOrIssueKey:
+          title: "CAPA or Jira Issue Key"
+          type: string
+          required: true
+          description: "CAPA key (e.g. CAPA-101) or linked Jira issue key (e.g. MED-219)."
+
+    - key: evaluate-capa-gate
+      name: "Evaluate CAPA Gate"
+      function: fnEvaluateCapaGate
+      actionVerb: GET
+      description: "Run the deterministic CAPA compliance gate evaluator for a target
+        lifecycle state with zero LLM judgment."
+      inputs:
+        capaKey:
+          title: "CAPA Key"
+          type: string
+          required: true
+          description: "Target CAPA key to evaluate (e.g. CAPA-101)."
+        toState:
+          title: "Target FSM State"
+          type: string
+          required: false
+          description: "Optional target CAPA FSM state (defaults to next logical state)."
+
+    - key: validate-fault-tree-rca
+      name: "Validate Fault-Tree RCA"
+      function: fnValidateFaultTreeRca
+      actionVerb: GET
+      description: "Validate the CAPA fault-tree DAG for causal depth, cycles,
+        orphans, systemic root-cause categories, and anti-superficial
+        human-error phrasing."
+      inputs:
+        capaKey:
+          title: "CAPA Key"
+          type: string
+          required: true
+          description: "CAPA key whose fault tree should be validated."
+
+    - key: check-recurrence-clusters
+      name: "Check Recurrence Clusters"
+      function: fnCheckRecurrence
+      actionVerb: GET
+      description: "Detect rolling 30-day and 90-day nonconformance recurrence
+        clusters exceeding FMEA/CAPA escalation thresholds."
+      inputs:
+        windowDays:
+          title: "Window Days"
+          type: number
+          required: false
+          description: "Optional lookback window in days (30 or 90)."
+        componentKey:
+          title: "Component Key"
+          type: string
+          required: false
+          description: "Optional component key filter."
+
+    - key: verify-sop-drift
+      name: "Verify SOP Drift"
+      function: fnVerifySopDrift
+      actionVerb: GET
+      description: "Compare pinned Confluence SOP SHA-256 baselines against latest
+        page versions and flag content drift."
+      inputs:
+        capaKey:
+          title: "CAPA Key"
+          type: string
+          required: true
+          description: "CAPA key whose linked SOP snapshots should be verified."
+
+    - key: verify-audit-ledger-chain
+      name: "Verify Audit Ledger Chain"
+      function: fnVerifyLedgerChain
+      actionVerb: GET
+      description: "Recompute and verify the SHA-256 tamper-evident hash chain across
+        all audit ledger entries for a CAPA."
+      inputs:
+        capaKey:
+          title: "CAPA Key"
+          type: string
+          required: true
+          description: "CAPA key whose audit ledger chain should be verified."
+
+    - key: record-ai-provenance
+      name: "Record AI Provenance"
+      function: fnRecordAiProvenance
+      actionVerb: CREATE
+      description: "Record an AI-coding provenance attestation (agent, model, SHA-256
+        prompt digest, files touched, test status) for a regulated CAPA."
+      inputs:
+        capaKey:
+          title: "CAPA Key"
+          type: string
+          required: true
+          description: "CAPA key associated with the AI-assisted change."
+        agentName:
+          title: "Agent Name"
+          type: string
+          required: true
+          description: "Coding agent name (e.g. Cursor, Claude Code, Copilot)."
+        modelId:
+          title: "Model ID"
+          type: string
+          required: true
+          description: "Model identifier used during code generation."
+        promptDigestSha256:
+          title: "Prompt Digest SHA-256"
+          type: string
+          required: true
+          description: "64-character lowercase hex SHA-256 digest of the task prompt."
+        testsPassed:
+          title: "Tests Passed"
+          type: boolean
+          required: true
+          description: "True only if automated tests executed and passed."
+        summary:
+          title: "Change Summary"
+          type: string
+          required: true
+          description: "Concise summary of files changed and tests executed."
+        filesTouched:
+          title: "Files Touched"
+          type: string
+          required: false
+          description: "Optional comma-separated list of modified repository paths."
+        jiraIssueKey:
+          title: "Jira Issue Key"
+          type: string
+          required: false
+          description: "Optional linked Jira issue key."
+
+    - key: draft-audit-packet
+      name: "Draft Audit Packet"
+      function: fnDraftAuditPacket
+      actionVerb: GET
+      description: "Assemble a complete, deterministic evidence packet JSON summary
+        with SHA-256 chain integrity report."
+      inputs:
+        capaKey:
+          title: "CAPA Key"
+          type: string
+          required: true
+          description: "CAPA key for which to assemble the audit evidence packet."
+
+  function:
+    - key: fnUiResolver
+      handler: index.resolverHandler
+    - key: fnWorkflowValidator
+      handler: index.workflowValidatorHandler
+    - key: fnJiraIssueTrigger
+      handler: index.jiraIssueTriggerHandler
+    - key: fnConfluenceSopTrigger
+      handler: index.confluenceSopTriggerHandler
+    - key: fnMigrationTrigger
+      handler: index.migrationTriggerHandler
+    - key: fnGetActiveCapaContext
+      handler: index.fnGetActiveCapaContext
+    - key: fnEvaluateCapaGate
+      handler: index.fnEvaluateCapaGate
+    - key: fnValidateFaultTreeRca
+      handler: index.fnValidateFaultTreeRca
+    - key: fnCheckRecurrence
+      handler: index.fnCheckRecurrenceClusters
+    - key: fnVerifySopDrift
+      handler: index.fnVerifySopDrift
+    - key: fnVerifyLedgerChain
+      handler: index.fnVerifyAuditLedgerChain
+    - key: fnRecordAiProvenance
+      handler: index.fnRecordAiProvenance
+    - key: fnDraftAuditPacket
+      handler: index.fnDraftAuditPacket
+
+resources:
+  - key: issue-panel-ui
+    path: static/custom-ui/issue-panel
+  - key: project-page-ui
+    path: static/custom-ui/project-page
+  - key: validator-cfg-ui
+    path: static/custom-ui/validator-config
+  - key: byline-ui
+    path: static/custom-ui/confluence-byline
+  - key: agent-prompts
+    path: resources/prompts
+  - key: app-icons
+    path: resources/icons
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - manage:jira-configuration
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - read:confluence-content.summary
+    - storage:app
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:issue:jira
+    - read:graph:page:confluence

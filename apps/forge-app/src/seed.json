@@ -1,0 +1,552 @@
+{
+  "seedVersion": "1.0.0",
+  "generatedBy": "python3 hashlib.sha256 canonical RFC-8785 subset",
+  "hashAlgorithm": "SHA-256",
+  "canonicalFormat": "prevEntryHash + '|' + json_sorted_keys_compact_utf8({capaId,seq,eventType,actorAccountId,recordedAtUtc,payload})",
+  "genesisHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "scenarios": [
+    {
+      "scenarioId": "S1_QMSR_BLOCKED",
+      "expectedVerdict": "BLOCKED",
+      "expectedViolations": [
+        "RCA_SUPERFICIAL_HUMAN_ERROR",
+        "FAULT_TREE_DEPTH_TOO_SHALLOW",
+        "SOP_DRIFT_DETECTED",
+        "SOD_VIOLATION_PART11"
+      ],
+      "capa": {
+        "id": "capa-uuid-101",
+        "capaKey": "CAPA-101",
+        "jiraIssueKey": "MED-101",
+        "projectKey": "MED",
+        "title": "Infusion Pump Alarm Silence Bug: Premature Alert Suppression",
+        "componentKey": "pump-alarm-firmware",
+        "policyPackId": "fda-qmsr-iso13485-capa",
+        "safetyClass": "CLASS_C",
+        "fsmState": "ROOT_CAUSE_ANALYSIS",
+        "rootCauseSummary": "Human error: operator dismissed alert prematurely without verifying patient line.",
+        "containmentSummary": "Hospital fleet advisory bulletin issued; firmware v4.2.1 pinned.",
+        "voeCriteria": "Zero duplicate alarm-silence events across 30-day monitored fleet window.",
+        "voeMinWindowDays": 30,
+        "investigatorAccountId": "acc-qa-investigator-01",
+        "implementerAccountId": "acc-qa-investigator-01",
+        "qaApproverAccountId": "acc-qa-investigator-01",
+        "initialRpn": 336,
+        "aiAssisted": false,
+        "isSandboxSeed": true,
+        "createdAtUtc": "2026-12-01T09:00:00Z",
+        "updatedAtUtc": "2026-12-18T11:15:00Z"
+      },
+      "faultTreeNodes": [
+        {
+          "id": "ftn-101-0",
+          "capaId": "capa-uuid-101",
+          "parentNodeId": null,
+          "nodeCode": "SYM-01",
+          "nodeCategory": "SYMPTOM",
+          "label": "Alarm silenced before 60s verification",
+          "isActionable": false,
+          "createdAtUtc": "2026-12-01T09:10:00Z"
+        },
+        {
+          "id": "ftn-101-1",
+          "capaId": "capa-uuid-101",
+          "parentNodeId": "ftn-101-0",
+          "nodeCode": "HF-01",
+          "nodeCategory": "HUMAN_FACTOR",
+          "label": "Operator dismissed alert",
+          "isActionable": false,
+          "createdAtUtc": "2026-12-02T10:00:00Z"
+        }
+      ],
+      "fmeaAssessments": [
+        {
+          "id": "fmea-101-i",
+          "capaId": "capa-uuid-101",
+          "phase": "INITIAL",
+          "failureModeCode": "FM-ALM-SILENCE",
+          "severity": 8,
+          "occurrence": 7,
+          "detectability": 6,
+          "rpn": 336,
+          "riskBand": "CRITICAL",
+          "rationale": "Delayed clinical alert on active infusion line",
+          "assessedBy": "acc-qa-investigator-01",
+          "assessedAtUtc": "2026-12-01T09:20:00Z"
+        }
+      ],
+      "sopSnapshots": [
+        {
+          "id": "sop-101-1",
+          "capaId": "capa-uuid-101",
+          "confluencePageId": "conf-sop-alm-04",
+          "sopCode": "SOP-ALM-04",
+          "sopTitle": "Infusion Alarm Escalation & Silence Procedure",
+          "baselineVersion": 7,
+          "baselineSha256": "f44237d194cd0218e7ff63a6ce54a782a7546fc74ee6427416b69b44cb1e148d",
+          "latestVersion": 8,
+          "latestSha256": "5ad78eb9386ac46b12467c65b6c8bddfdd9943951f8825c83c786710b7373fd3",
+          "driftStatus": "DRIFT_DETECTED",
+          "lastCheckedAtUtc": "2026-12-18T11:15:00Z"
+        }
+      ],
+      "aiProvenance": [],
+      "auditLedger": [
+        {
+          "id": "led-101-1",
+          "capaId": "capa-uuid-101",
+          "seq": 1,
+          "eventType": "CAPA_CREATED",
+          "actorAccountId": "acc-qa-investigator-01",
+          "payload": {
+            "capaKey": "CAPA-101",
+            "policyPackId": "fda-qmsr-iso13485-capa",
+            "initialRpn": 336
+          },
+          "prevEntryHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "entryHash": "c207a302d7f59279a534507c211f82473ae687a61e1d5bc9d7a5044db2773db4",
+          "recordedAtUtc": "2026-12-01T09:00:00Z"
+        },
+        {
+          "id": "led-101-2",
+          "capaId": "capa-uuid-101",
+          "seq": 2,
+          "eventType": "SOP_BASELINE_PINNED",
+          "actorAccountId": "acc-qa-investigator-01",
+          "payload": {
+            "sopCode": "SOP-ALM-04",
+            "baselineVersion": 7,
+            "baselineSha256": "f44237d194cd0218e7ff63a6ce54a782a7546fc74ee6427416b69b44cb1e148d"
+          },
+          "prevEntryHash": "c207a302d7f59279a534507c211f82473ae687a61e1d5bc9d7a5044db2773db4",
+          "entryHash": "7c69e594a8face2eb97d46b4d74ad0715e67d5943161e326d588bb4bcdb441fc",
+          "recordedAtUtc": "2026-12-01T09:05:00Z"
+        },
+        {
+          "id": "led-101-3",
+          "capaId": "capa-uuid-101",
+          "seq": 3,
+          "eventType": "SOP_DRIFT_FLAGGED",
+          "actorAccountId": "acc-system-drift-bot",
+          "payload": {
+            "sopCode": "SOP-ALM-04",
+            "latestVersion": 8,
+            "latestSha256": "5ad78eb9386ac46b12467c65b6c8bddfdd9943951f8825c83c786710b7373fd3"
+          },
+          "prevEntryHash": "7c69e594a8face2eb97d46b4d74ad0715e67d5943161e326d588bb4bcdb441fc",
+          "entryHash": "f571f0e8812173816f588acdf41a2abdbd42bfeb42b6e91c9c1924cdf3425784",
+          "recordedAtUtc": "2026-12-12T14:22:00Z"
+        },
+        {
+          "id": "led-101-4",
+          "capaId": "capa-uuid-101",
+          "seq": 4,
+          "eventType": "GATE_BLOCKED",
+          "actorAccountId": "acc-qa-investigator-01",
+          "payload": {
+            "fromState": "ROOT_CAUSE_ANALYSIS",
+            "toState": "CLOSED",
+            "violations": [
+              "RCA_SUPERFICIAL_HUMAN_ERROR",
+              "FAULT_TREE_DEPTH_TOO_SHALLOW",
+              "SOP_DRIFT_DETECTED",
+              "SOD_VIOLATION_PART11"
+            ]
+          },
+          "prevEntryHash": "f571f0e8812173816f588acdf41a2abdbd42bfeb42b6e91c9c1924cdf3425784",
+          "entryHash": "0759806cbd2e11a506ec6b751842838f6afa978b71a05865e8f54ba2fa715ab8",
+          "recordedAtUtc": "2026-12-18T11:15:00Z"
+        }
+      ]
+    },
+    {
+      "scenarioId": "S2_IEC62304_PASSED",
+      "expectedVerdict": "ALLOWED",
+      "expectedViolations": [],
+      "capa": {
+        "id": "capa-uuid-102",
+        "capaKey": "CAPA-102",
+        "jiraIssueKey": "MED-219",
+        "projectKey": "MED",
+        "title": "Battery Telemetry Threshold Drift Under Cold Start",
+        "componentKey": "battery-telemetry-svc",
+        "policyPackId": "iec-62304-samd-change",
+        "safetyClass": "CLASS_B",
+        "fsmState": "EFFECTIVENESS_VERIFICATION",
+        "rootCauseSummary": "Missing hysteresis filter in ADC voltage sampling path allowed transient dips below 3.45V to suppress warning resets.",
+        "containmentSummary": "Threshold alert pinned to conservative 3.55V fallback across active devices.",
+        "voeCriteria": "100% pass rate on cold-start HIL regression + 0 false-reset telemetry alerts in 14d.",
+        "voeMinWindowDays": 14,
+        "voeStartedAtUtc": "2026-12-02T09:10:00Z",
+        "investigatorAccountId": "acc-eng-investigator-02",
+        "implementerAccountId": "acc-fw-dev-03",
+        "qaApproverAccountId": "acc-qa-director-independent-99",
+        "initialRpn": 280,
+        "residualRpn": 56,
+        "aiAssisted": true,
+        "isSandboxSeed": true,
+        "createdAtUtc": "2026-11-20T10:00:00Z",
+        "updatedAtUtc": "2026-12-17T13:05:00Z"
+      },
+      "faultTreeNodes": [
+        {
+          "id": "ftn-102-0",
+          "capaId": "capa-uuid-102",
+          "parentNodeId": null,
+          "nodeCode": "SYM-01",
+          "nodeCategory": "SYMPTOM",
+          "label": "Warning flag flickers during cold start",
+          "isActionable": false,
+          "createdAtUtc": "2026-11-21T08:00:00Z"
+        },
+        {
+          "id": "ftn-102-1",
+          "capaId": "capa-uuid-102",
+          "parentNodeId": "ftn-102-0",
+          "nodeCode": "DES-01",
+          "nodeCategory": "DESIGN",
+          "label": "No software hysteresis window on ADC reading",
+          "isActionable": true,
+          "linkedTaskKey": "MED-220",
+          "createdAtUtc": "2026-11-22T12:00:00Z"
+        },
+        {
+          "id": "ftn-102-2",
+          "capaId": "capa-uuid-102",
+          "parentNodeId": "ftn-102-1",
+          "nodeCode": "TST-01",
+          "nodeCategory": "TEST_GAP",
+          "label": "HIL suite lacked sub-5C cold-start voltage sag scenario",
+          "isActionable": true,
+          "linkedTaskKey": "MED-221",
+          "createdAtUtc": "2026-11-22T15:30:00Z"
+        }
+      ],
+      "fmeaAssessments": [
+        {
+          "id": "fmea-102-i",
+          "capaId": "capa-uuid-102",
+          "phase": "INITIAL",
+          "failureModeCode": "FM-BAT-SAG",
+          "severity": 7,
+          "occurrence": 8,
+          "detectability": 5,
+          "rpn": 280,
+          "riskBand": "CRITICAL",
+          "rationale": "Unexpected power-off risk during transport",
+          "assessedBy": "acc-eng-investigator-02",
+          "assessedAtUtc": "2026-11-20T10:15:00Z"
+        },
+        {
+          "id": "fmea-102-r",
+          "capaId": "capa-uuid-102",
+          "phase": "RESIDUAL",
+          "failureModeCode": "FM-BAT-SAG",
+          "severity": 7,
+          "occurrence": 2,
+          "detectability": 4,
+          "rpn": 56,
+          "riskBand": "LOW",
+          "rationale": "Hysteresis + HIL cold-start suite verified",
+          "assessedBy": "acc-eng-investigator-02",
+          "assessedAtUtc": "2026-12-02T09:10:00Z"
+        }
+      ],
+      "sopSnapshots": [
+        {
+          "id": "sop-102-1",
+          "capaId": "capa-uuid-102",
+          "confluencePageId": "conf-sop-bat-02",
+          "sopCode": "SOP-BAT-02",
+          "sopTitle": "Battery Telemetry Calibration & Fault Verification",
+          "baselineVersion": 4,
+          "baselineSha256": "1e4764bd1e9b62bd6c7caea9b7e9976daaee3285539fee75486ad42df3575fed",
+          "latestVersion": 4,
+          "latestSha256": "1e4764bd1e9b62bd6c7caea9b7e9976daaee3285539fee75486ad42df3575fed",
+          "driftStatus": "SYNCED",
+          "lastCheckedAtUtc": "2026-12-17T13:05:00Z"
+        }
+      ],
+      "aiProvenance": [
+        {
+          "id": "aip-102-1",
+          "capaId": "capa-uuid-102",
+          "jiraIssueKey": "MED-219",
+          "agentName": "Claude Code",
+          "modelId": "claude-sonnet-4",
+          "promptDigestSha256": "d524fbb4d5d0942aa85ae2b9fb70f38a76968ae05bc9b174cfb89bd9c4e2ddc2",
+          "filesTouched": [
+            "firmware/telemetry/battery_guard.c",
+            "tests/test_battery_hysteresis.c"
+          ],
+          "testsPassed": true,
+          "summary": "Added 0.08V hysteresis guard + 14 cold-start HIL/unit assertions passing CI.",
+          "submitterAccountId": "acc-fw-dev-03",
+          "humanReviewerAccountId": "acc-qa-director-independent-99",
+          "attestedAtUtc": "2026-11-28T16:40:00Z"
+        }
+      ],
+      "auditLedger": [
+        {
+          "id": "led-102-1",
+          "capaId": "capa-uuid-102",
+          "seq": 1,
+          "eventType": "CAPA_CREATED",
+          "actorAccountId": "acc-eng-investigator-02",
+          "payload": {
+            "capaKey": "CAPA-102",
+            "policyPackId": "iec-62304-samd-change",
+            "initialRpn": 280
+          },
+          "prevEntryHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "entryHash": "8c6f020244c735b2deffe1ef1c3e0397b661c0bd44098fa77a804cf1683d503d",
+          "recordedAtUtc": "2026-11-20T10:00:00Z"
+        },
+        {
+          "id": "led-102-2",
+          "capaId": "capa-uuid-102",
+          "seq": 2,
+          "eventType": "FAULT_TREE_UPDATED",
+          "actorAccountId": "acc-eng-investigator-02",
+          "payload": {
+            "depth": 3,
+            "hasSystemicNode": true,
+            "cycleFree": true
+          },
+          "prevEntryHash": "8c6f020244c735b2deffe1ef1c3e0397b661c0bd44098fa77a804cf1683d503d",
+          "entryHash": "da0fb62eec0c77be5096ba7fe7e1522b5df19ea9eea12e5773cf6ebfc88486b7",
+          "recordedAtUtc": "2026-11-22T15:30:00Z"
+        },
+        {
+          "id": "led-102-3",
+          "capaId": "capa-uuid-102",
+          "seq": 3,
+          "eventType": "AI_PROVENANCE_ATTESTED",
+          "actorAccountId": "acc-fw-dev-03",
+          "payload": {
+            "agentName": "Claude Code",
+            "modelId": "claude-sonnet-4",
+            "promptDigestSha256": "d524fbb4d5d0942aa85ae2b9fb70f38a76968ae05bc9b174cfb89bd9c4e2ddc2",
+            "testsPassed": true
+          },
+          "prevEntryHash": "da0fb62eec0c77be5096ba7fe7e1522b5df19ea9eea12e5773cf6ebfc88486b7",
+          "entryHash": "872b9610070f53a0e75640d94c5d4031cf492310d9f661e909b125b5d6f25997",
+          "recordedAtUtc": "2026-11-28T16:40:00Z"
+        },
+        {
+          "id": "led-102-4",
+          "capaId": "capa-uuid-102",
+          "seq": 4,
+          "eventType": "FMEA_UPDATED",
+          "actorAccountId": "acc-eng-investigator-02",
+          "payload": {
+            "phase": "RESIDUAL",
+            "severity": 7,
+            "occurrence": 2,
+            "detectability": 4,
+            "rpn": 56
+          },
+          "prevEntryHash": "872b9610070f53a0e75640d94c5d4031cf492310d9f661e909b125b5d6f25997",
+          "entryHash": "1f5afbee08c50540f093f5572f5d94d21df618ea6debe9ae521d7ac4af934367",
+          "recordedAtUtc": "2026-12-02T09:10:00Z"
+        },
+        {
+          "id": "led-102-5",
+          "capaId": "capa-uuid-102",
+          "seq": 5,
+          "eventType": "QA_ESIGN_APPROVED",
+          "actorAccountId": "acc-qa-director-independent-99",
+          "payload": {
+            "sodSatisfied": true,
+            "voeElapsedDays": 15,
+            "decision": "READY_TO_CLOSE"
+          },
+          "prevEntryHash": "1f5afbee08c50540f093f5572f5d94d21df618ea6debe9ae521d7ac4af934367",
+          "entryHash": "f2a0635203c5370d853cb556d3ca7aad53d0065f363938ce3aa63758bb6371e0",
+          "recordedAtUtc": "2026-12-17T13:05:00Z"
+        }
+      ]
+    },
+    {
+      "scenarioId": "S3_RECURRENCE_CLUSTER_ESCALATION",
+      "expectedVerdict": "ESCALATION_REQUIRED",
+      "clusterKey": "ble-gatt-firmware::FM-BLE-DROP",
+      "events": [
+        {
+          "id": "nc-09-1",
+          "eventKey": "SUP-4501",
+          "sourceSystem": "JSM",
+          "componentKey": "ble-gatt-firmware",
+          "failureModeCode": "FM-BLE-DROP",
+          "severity": 6,
+          "summary": "BLE sensor drops pairing after 12h standby",
+          "occurredAtUtc": "2026-11-28T08:12:00Z",
+          "isSandboxSeed": true
+        },
+        {
+          "id": "nc-09-2",
+          "eventKey": "SUP-4514",
+          "sourceSystem": "JSM",
+          "componentKey": "ble-gatt-firmware",
+          "failureModeCode": "FM-BLE-DROP",
+          "severity": 7,
+          "summary": "Re-pairing timeout on bedside monitor v3.4",
+          "occurredAtUtc": "2026-12-04T19:40:00Z",
+          "isSandboxSeed": true
+        },
+        {
+          "id": "nc-09-3",
+          "eventKey": "SUP-4532",
+          "sourceSystem": "JSM",
+          "componentKey": "ble-gatt-firmware",
+          "failureModeCode": "FM-BLE-DROP",
+          "severity": 7,
+          "summary": "BLE handshake loop after OTA update",
+          "occurredAtUtc": "2026-12-11T10:05:00Z",
+          "isSandboxSeed": true
+        },
+        {
+          "id": "nc-09-4",
+          "eventKey": "SUP-4549",
+          "sourceSystem": "JSM",
+          "componentKey": "ble-gatt-firmware",
+          "failureModeCode": "FM-BLE-DROP",
+          "severity": 8,
+          "summary": "Intermittent GATT disconnect interrupting vitals stream",
+          "occurredAtUtc": "2026-12-18T06:55:00Z",
+          "isSandboxSeed": true
+        }
+      ]
+    },
+    {
+      "scenarioId": "S4_DORA_AI_PROVENANCE_BLOCKED",
+      "expectedVerdict": "BLOCKED",
+      "expectedViolations": [
+        "AI_PROVENANCE_MISSING"
+      ],
+      "capa": {
+        "id": "capa-uuid-204",
+        "capaKey": "CAPA-204",
+        "jiraIssueKey": "PAY-204",
+        "projectKey": "PAY",
+        "title": "Payment Settlement Emergency Hotfix: Missing AI Provenance",
+        "componentKey": "settlement-ledger-api",
+        "policyPackId": "eu-dora-iso27001-soc2-change",
+        "safetyClass": "DORA_CRITICAL",
+        "fsmState": "IMPLEMENTATION",
+        "rootCauseSummary": "Missing idempotency check in retry worker allowed duplicate debit requests under transient gateway 504 timeouts.",
+        "containmentSummary": "Retry worker concurrency throttled to 1 with manual reconciliation queue.",
+        "voeCriteria": "Zero duplicate settlement events across 7-day EU DORA post-change monitoring window.",
+        "voeMinWindowDays": 7,
+        "investigatorAccountId": "acc-fintech-sre-01",
+        "implementerAccountId": "acc-fintech-dev-02",
+        "qaApproverAccountId": "acc-risk-officer-04",
+        "initialRpn": 240,
+        "aiAssisted": true,
+        "isSandboxSeed": true,
+        "createdAtUtc": "2026-12-14T02:18:00Z",
+        "updatedAtUtc": "2026-12-18T17:45:00Z"
+      },
+      "faultTreeNodes": [
+        {
+          "id": "ftn-204-0",
+          "capaId": "capa-uuid-204",
+          "parentNodeId": null,
+          "nodeCode": "SYM-01",
+          "nodeCategory": "SYMPTOM",
+          "label": "Duplicate settlement debit on HTTP 504 retry",
+          "isActionable": false,
+          "createdAtUtc": "2026-12-14T03:00:00Z"
+        },
+        {
+          "id": "ftn-204-1",
+          "capaId": "capa-uuid-204",
+          "parentNodeId": "ftn-204-0",
+          "nodeCode": "DES-01",
+          "nodeCategory": "DESIGN",
+          "label": "Retry queue lacked persisted idempotency key constraint",
+          "isActionable": true,
+          "linkedTaskKey": "PAY-205",
+          "createdAtUtc": "2026-12-14T04:00:00Z"
+        },
+        {
+          "id": "ftn-204-2",
+          "capaId": "capa-uuid-204",
+          "parentNodeId": "ftn-204-1",
+          "nodeCode": "TST-01",
+          "nodeCategory": "TEST_GAP",
+          "label": "Chaos test suite omitted mid-flight 504 replay",
+          "isActionable": true,
+          "linkedTaskKey": "PAY-206",
+          "createdAtUtc": "2026-12-14T04:30:00Z"
+        }
+      ],
+      "fmeaAssessments": [
+        {
+          "id": "fmea-204-i",
+          "capaId": "capa-uuid-204",
+          "phase": "INITIAL",
+          "failureModeCode": "FM-PAY-DUP",
+          "severity": 8,
+          "occurrence": 6,
+          "detectability": 5,
+          "rpn": 240,
+          "riskBand": "CRITICAL",
+          "rationale": "Financial integrity & EU DORA ICT disruption risk",
+          "assessedBy": "acc-fintech-sre-01",
+          "assessedAtUtc": "2026-12-14T02:30:00Z"
+        }
+      ],
+      "sopSnapshots": [
+        {
+          "id": "sop-204-1",
+          "capaId": "capa-uuid-204",
+          "confluencePageId": "conf-sop-pay-09",
+          "sopCode": "SOP-PAY-09",
+          "sopTitle": "Settlement Retry & Idempotency Control Standard",
+          "baselineVersion": 3,
+          "baselineSha256": "f053d7b30e7edda14dfc0510530d9d5213cfaf3f58ad9c8ceb77e901d8910dae",
+          "latestVersion": 3,
+          "latestSha256": "f053d7b30e7edda14dfc0510530d9d5213cfaf3f58ad9c8ceb77e901d8910dae",
+          "driftStatus": "SYNCED",
+          "lastCheckedAtUtc": "2026-12-18T17:45:00Z"
+        }
+      ],
+      "aiProvenance": [],
+      "auditLedger": [
+        {
+          "id": "led-204-1",
+          "capaId": "capa-uuid-204",
+          "seq": 1,
+          "eventType": "CAPA_CREATED",
+          "actorAccountId": "acc-fintech-sre-01",
+          "payload": {
+            "capaKey": "CAPA-204",
+            "policyPackId": "eu-dora-iso27001-soc2-change",
+            "initialRpn": 240
+          },
+          "prevEntryHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "entryHash": "88e78a6c13ffc760c50192b9d0880fadd283e57c77612068fc5defbba46f99df",
+          "recordedAtUtc": "2026-12-14T02:18:00Z"
+        },
+        {
+          "id": "led-204-2",
+          "capaId": "capa-uuid-204",
+          "seq": 2,
+          "eventType": "GATE_BLOCKED",
+          "actorAccountId": "acc-fintech-sre-01",
+          "payload": {
+            "fromState": "IMPLEMENTATION",
+            "toState": "EFFECTIVENESS_VERIFICATION",
+            "violations": [
+              "AI_PROVENANCE_MISSING"
+            ]
+          },
+          "prevEntryHash": "88e78a6c13ffc760c50192b9d0880fadd283e57c77612068fc5defbba46f99df",
+          "entryHash": "915058804db0fb9999cf97cfce2a901ac6270026a02cc614974820c3ece3b78c",
+          "recordedAtUtc": "2026-12-18T17:45:00Z"
+        }
+      ]
+    }
+  ]
+}
