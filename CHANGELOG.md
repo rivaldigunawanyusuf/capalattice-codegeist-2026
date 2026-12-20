@@ -2,6 +2,15 @@
 
 All notable changes to CapaLattice are documented in this file.
 
+## [1.2.0] - 2026-12-20
+
+### Fixed
+- **Multi-Space Confluence Sandbox Seeder Resilience:** Updated `createLiveConfluenceAdapter` and `seedRegulatedSandbox` to resolve user-accessible Confluence spaces first, fall back cleanly across up to 8 candidate spaces (and between user/app auth modes on HTTP 401/403/404), lock onto the first writable space for all SOP pages, and auto-suffix duplicate titles on HTTP 400 re-seeds. Verified live on multi-space Atlassian Enterprise developer sites with 0 warnings.
+- **Rovo Chat Plain Operator Formatting:** Instructed `CapaLattice QA Investigator` to render comparison operators as plain ASCII/Unicode (`>=`, `<=`) rather than raw LaTeX macros such as `\ge` or `\le`.
+
+### Added
+- **Multi-Space Fallback E2E Test:** Added an automated TiDB-strict E2E test confirming seamless fallback across restricted and writable Confluence spaces with 0 warnings.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added

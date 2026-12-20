@@ -8,7 +8,7 @@
 
 [Installation Guide](docs/INSTALLATION.md) | [Quickstart Sandbox](#quickstart-regulated-sandbox) | [Atlassian MCP & SKILL.md](#ai-coding-agent-integration-rovomcp--skillmd) | [Raw SKILL.md](https://raw.githubusercontent.com/rivaldigunawanyusuf/capalattice-codegeist-2026/main/apps/forge-app/skills/capa-readiness-audit/SKILL.md) | [Architecture](#architecture) | [Local Development](#local-development) | [Changelog](CHANGELOG.md) | [Apache-2.0 License](LICENSE)
 
-- **Version:** `1.1.0`
+- **Version:** `1.2.0`
 - **Runtime:** Pure Native Atlassian Forge (`nodejs26.x`, `arm64`, isolated Forge SQL)
 - **Data Residency & Egress:** Zero external servers, zero outbound user-data egress (*Runs on Atlassian* eligible)
 - **Standards Supported:** FDA QMSR (21 CFR Part 820 / ISO 13485:2016), IEC 62304 (SaMD/SiMD), EU DORA Art. 9(4)(e), ISO/IEC 27001:2022 A.8.32, SOC 2 CC8.1, 21 CFR Part 11
