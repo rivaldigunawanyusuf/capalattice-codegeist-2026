@@ -63,6 +63,198 @@ export interface FaultTreeEditorProps {
   onSave?: (nodes: FaultTreeNode[]) => Promise<void> | void;
 }
 
+function truncateText(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  return `${text.slice(0, Math.max(0, maxLen - 3)).trimEnd()}...`;
+}
+
+function FaultTreeDagDiagram({
+  nodes,
+  analysis,
+}: {
+  nodes: FaultTreeNode[];
+  analysis: FaultTreeAnalysis;
+}) {
+  const layout = useMemo(() => {
+    const nodeW = 216;
+    const nodeH = 74;
+    const colGap = 28;
+    const rowGap = 48;
+    const padX = 24;
+    const padY = 20;
+
+    const levels = new Map<number, FaultTreeNode[]>();
+    for (const node of nodes) {
+      const d = Math.min(analysis.depths[node.id] ?? 0, 5);
+      const bucket = levels.get(d) ?? [];
+      bucket.push(node);
+      levels.set(d, bucket);
+    }
+    const sortedDepths = [...levels.keys()].sort((a, b) => a - b);
+    const maxCols = Math.max(1, ...sortedDepths.map((d) => levels.get(d)?.length ?? 0));
+    const width = Math.max(540, padX * 2 + maxCols * nodeW + (maxCols - 1) * colGap);
+    const height = Math.max(130, padY * 2 + sortedDepths.length * nodeH + Math.max(0, sortedDepths.length - 1) * rowGap);
+
+    const pos = new Map<string, { x: number; y: number }>();
+    for (let rIdx = 0; rIdx < sortedDepths.length; rIdx += 1) {
+      const d = sortedDepths[rIdx];
+      const rowNodes = levels.get(d) ?? [];
+      const rowW = rowNodes.length * nodeW + Math.max(0, rowNodes.length - 1) * colGap;
+      const startX = (width - rowW) / 2;
+      const y = padY + rIdx * (nodeH + rowGap);
+      rowNodes.forEach((n, cIdx) => {
+        pos.set(n.id, { x: startX + cIdx * (nodeW + colGap), y });
+      });
+    }
+
+    const edges: Array<{
+      id: string;
+      d: string;
+      tone: 'danger' | 'success' | 'default';
+    }> = [];
+    for (const node of nodes) {
+      if (!node.parentNodeId) continue;
+      const parentPos = pos.get(node.parentNodeId);
+      const childPos = pos.get(node.id);
+      if (!parentPos || !childPos) continue;
+      const x1 = parentPos.x + nodeW / 2;
+      const y1 = parentPos.y + nodeH;
+      const x2 = childPos.x + nodeW / 2;
+      const y2 = childPos.y;
+      const midY = (y1 + y2) / 2;
+      const isHuman = analysis.humanErrorCodes.includes(node.nodeCode);
+      const isSystemic = SYSTEMIC_CATEGORIES.has(node.nodeCategory);
+      edges.push({
+        id: `${node.parentNodeId}->${node.id}`,
+        d: `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2 - 2}`,
+        tone: isHuman ? 'danger' : isSystemic ? 'success' : 'default',
+      });
+    }
+
+    return { width, height, nodeW, nodeH, pos, edges };
+  }, [analysis.depths, analysis.humanErrorCodes, nodes]);
+
+  return (
+    <div
+      data-testid="fault-tree-dag-svg"
+      className="overflow-x-auto rounded-[6px] border border-[var(--ds-border)] bg-[var(--ds-surface-sunken)] p-2"
+    >
+      <svg
+        viewBox={`0 0 ${layout.width} ${layout.height}`}
+        className="block w-full min-w-[460px] h-auto"
+        role="img"
+        aria-label="Interactive Fault-Tree DAG causal diagram"
+      >
+        <defs>
+          <marker id="ft-arrow-default" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="var(--ds-border-bold)" />
+          </marker>
+          <marker id="ft-arrow-danger" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="var(--ds-background-danger-bold)" />
+          </marker>
+          <marker id="ft-arrow-success" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="var(--ds-background-success-bold)" />
+          </marker>
+        </defs>
+
+        {layout.edges.map((edge) => {
+          const stroke =
+            edge.tone === 'danger'
+              ? 'var(--ds-background-danger-bold)'
+              : edge.tone === 'success'
+                ? 'var(--ds-background-success-bold)'
+                : 'var(--ds-border-bold)';
+          return (
+            <path
+              key={edge.id}
+              d={edge.d}
+              fill="none"
+              stroke={stroke}
+              strokeWidth={edge.tone === 'default' ? 1.5 : 2}
+              strokeDasharray={edge.tone === 'danger' ? '5 3' : undefined}
+              markerEnd={`url(#ft-arrow-${edge.tone})`}
+            />
+          );
+        })}
+
+        {nodes.map((node) => {
+          const p = layout.pos.get(node.id);
+          if (!p) return null;
+          const isHuman = analysis.humanErrorCodes.includes(node.nodeCode);
+          const isSystemic = SYSTEMIC_CATEGORIES.has(node.nodeCategory);
+          const fill = isHuman
+            ? 'var(--ds-background-danger)'
+            : isSystemic
+              ? 'var(--ds-background-success)'
+              : 'var(--ds-surface-raised)';
+          const stroke = isHuman
+            ? 'var(--ds-background-danger-bold)'
+            : isSystemic
+              ? 'var(--ds-background-success-bold)'
+              : 'var(--ds-border-bold)';
+          const statusLabel = isHuman ? 'Blocked' : isSystemic ? 'Systemic' : 'Symptom';
+          const statusColor = isHuman
+            ? 'var(--ds-text-danger)'
+            : isSystemic
+              ? 'var(--ds-text-success)'
+              : 'var(--ds-text-subtlest)';
+
+          return (
+            <g key={node.id} transform={`translate(${p.x}, ${p.y})`}>
+              <rect
+                width={layout.nodeW}
+                height={layout.nodeH}
+                rx={6}
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={isHuman || isSystemic ? 1.75 : 1.25}
+                strokeDasharray={isHuman ? '5 3' : undefined}
+              />
+              <text
+                x={10}
+                y={19}
+                fontSize={10.5}
+                fontWeight={700}
+                fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                fill="var(--ds-text)"
+              >
+                {node.nodeCode}
+              </text>
+              <text
+                x={layout.nodeW - 10}
+                y={19}
+                textAnchor="end"
+                fontSize={9.5}
+                fontWeight={700}
+                fill={statusColor}
+              >
+                {statusLabel}
+              </text>
+              <text
+                x={10}
+                y={35}
+                fontSize={9.5}
+                fontWeight={600}
+                fill="var(--ds-text-subtle)"
+              >
+                {FAULT_TREE_CATEGORY_LABELS[node.nodeCategory]}
+              </text>
+              <text
+                x={10}
+                y={53}
+                fontSize={10.5}
+                fill="var(--ds-text)"
+              >
+                {truncateText(node.label, 30)}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
 export function FaultTreeEditor({
   nodes,
   capaId,
@@ -76,6 +268,7 @@ export function FaultTreeEditor({
   const [draftTaskKey, setDraftTaskKey] = useState('');
   const [draftActionable, setDraftActionable] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [viewMode, setViewMode] = useState<'graph-list' | 'list'>('graph-list');
 
   const analysis = useMemo(() => analyzeFaultTree(nodes), [nodes]);
 
@@ -124,12 +317,28 @@ export function FaultTreeEditor({
             {analysis.hasSystemicNode ? 'Systemic Verified' : 'No Systemic Node'}
           </Lozenge>
         </div>
-        {onSave && (
-          <Button data-testid="btn-add-ft-node" size="compact" onClick={() => setShowForm((v) => !v)}>
-            {showForm ? 'Cancel' : '+ Add Node'}
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {nodes.length > 0 && (
+            <Button
+              data-testid="btn-toggle-ft-view"
+              size="compact"
+              appearance="subtle"
+              onClick={() => setViewMode((m) => (m === 'graph-list' ? 'list' : 'graph-list'))}
+            >
+              {viewMode === 'graph-list' ? 'List Only' : 'Graph + List'}
+            </Button>
+          )}
+          {onSave && (
+            <Button data-testid="btn-add-ft-node" size="compact" onClick={() => setShowForm((v) => !v)}>
+              {showForm ? 'Cancel' : '+ Add Node'}
+            </Button>
+          )}
+        </div>
       </div>
+
+      {nodes.length > 0 && viewMode === 'graph-list' && (
+        <FaultTreeDagDiagram nodes={orderedNodes} analysis={analysis} />
+      )}
 
       {analysis.hasCycle && (
         <SectionMessage appearance="error" title="Cycle detected in Fault-Tree DAG">
