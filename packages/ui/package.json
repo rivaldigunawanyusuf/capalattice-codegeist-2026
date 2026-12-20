@@ -1,0 +1,26 @@
+{
+  "name": "@capalattice/ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@atlaskit/tokens": "^20.17.0",
+    "@capalattice/domain-rules": "1.0.0",
+    "@forge/bridge": "^7.5.1",
+    "@forge/jira-bridge": "^1.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.6",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.6",
+    "vite": "^6.3.5"
+  }
+}

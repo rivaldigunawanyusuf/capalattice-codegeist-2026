@@ -1,0 +1,195 @@
+@import "tailwindcss";
+@source "../components";
+@source "../entries";
+
+:root,
+:root[data-color-mode="light"] {
+  color-scheme: light;
+  --ds-surface: #FFFFFF;
+  --ds-surface-sunken: #F7F8F9;
+  --ds-surface-raised: #FFFFFF;
+  --ds-surface-overlay: #FFFFFF;
+  --ds-text: #172B4D;
+  --ds-text-subtle: #44546F;
+  --ds-text-subtlest: #626F86;
+  --ds-text-inverse: #FFFFFF;
+  --ds-link: #0C66E4;
+  --ds-border: #091E4224;
+  --ds-border-bold: #758195;
+  --ds-background-neutral: #091E420F;
+  --ds-background-neutral-hovered: #091E4224;
+  --ds-background-brand-bold: #0C66E4;
+  --ds-background-brand-bold-hovered: #0055CC;
+  --ds-background-brand-subtlest: #E9F2FF;
+  --ds-background-danger: #FFECEB;
+  --ds-background-danger-bold: #C9372C;
+  --ds-text-danger: #AE2E24;
+  --ds-background-warning: #FFF7D6;
+  --ds-background-warning-bold: #E2B203;
+  --ds-text-warning: #A54800;
+  --ds-background-success: #DCFFF1;
+  --ds-background-success-bold: #1F845A;
+  --ds-text-success: #216E4E;
+  --ds-background-discovery: #F3F0FF;
+  --ds-background-discovery-bold: #6E5DC6;
+  --ds-text-discovery: #5E4DB2;
+  --ds-shadow-raised: 0px 1px 1px #091E4240, 0px 0px 1px #091E424F;
+  --ds-shadow-overlay: 0px 8px 12px #091E4226, 0px 0px 1px #091E424F;
+}
+
+:root[data-color-mode="dark"] {
+  color-scheme: dark;
+  --ds-surface: #1D2125;
+  --ds-surface-sunken: #161A1D;
+  --ds-surface-raised: #22272B;
+  --ds-surface-overlay: #282E33;
+  --ds-text: #B6C2CF;
+  --ds-text-subtle: #9FADBC;
+  --ds-text-subtlest: #8C9BAB;
+  --ds-text-inverse: #1D2125;
+  --ds-link: #579DFF;
+  --ds-border: #A6C5E229;
+  --ds-border-bold: #738496;
+  --ds-background-neutral: #A1BDD914;
+  --ds-background-neutral-hovered: #A6C5E229;
+  --ds-background-brand-bold: #579DFF;
+  --ds-background-brand-bold-hovered: #85B8FF;
+  --ds-background-brand-subtlest: #1C2B41;
+  --ds-background-danger: #42221F;
+  --ds-background-danger-bold: #F87168;
+  --ds-text-danger: #FD9891;
+  --ds-background-warning: #332E1B;
+  --ds-background-warning-bold: #F5CD47;
+  --ds-text-warning: #F5CD47;
+  --ds-background-success: #1C3329;
+  --ds-background-success-bold: #4BCE97;
+  --ds-text-success: #7EE2B8;
+  --ds-background-discovery: #2B273F;
+  --ds-background-discovery-bold: #9F8FEF;
+  --ds-text-discovery: #B8ACF6;
+  --ds-shadow-raised: 0px 0px 0px 1px #39424A, 0px 1px 1px #03040480;
+  --ds-shadow-overlay: 0px 0px 0px 1px #39424A, 0px 8px 12px #0304045C;
+}
+
+@theme inline {
+  --color-surface: var(--ds-surface);
+  --color-surface-sunken: var(--ds-surface-sunken);
+  --color-surface-raised: var(--ds-surface-raised);
+  --color-surface-overlay: var(--ds-surface-overlay);
+  --color-ink: var(--ds-text);
+  --color-ink-subtle: var(--ds-text-subtle);
+  --color-ink-subtlest: var(--ds-text-subtlest);
+  --color-ink-inverse: var(--ds-text-inverse);
+  --color-brand-link: var(--ds-link);
+  --color-line: var(--ds-border);
+  --color-line-bold: var(--ds-border-bold);
+  --color-neutral-soft: var(--ds-background-neutral);
+  --color-neutral-hover: var(--ds-background-neutral-hovered);
+  --color-brand-bold: var(--ds-background-brand-bold);
+  --color-brand-bold-hover: var(--ds-background-brand-bold-hovered);
+  --color-brand-soft: var(--ds-background-brand-subtlest);
+  --color-danger-soft: var(--ds-background-danger);
+  --color-danger-bold: var(--ds-background-danger-bold);
+  --color-danger-ink: var(--ds-text-danger);
+  --color-warning-soft: var(--ds-background-warning);
+  --color-warning-bold: var(--ds-background-warning-bold);
+  --color-warning-ink: var(--ds-text-warning);
+  --color-success-soft: var(--ds-background-success);
+  --color-success-bold: var(--ds-background-success-bold);
+  --color-success-ink: var(--ds-text-success);
+  --color-discovery-soft: var(--ds-background-discovery);
+  --color-discovery-bold: var(--ds-background-discovery-bold);
+  --color-discovery-ink: var(--ds-text-discovery);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, Menlo, "Segoe UI Mono", "Ubuntu Mono", monospace;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--ds-surface);
+    color: var(--ds-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    box-sizing: border-box;
+    border-color: var(--ds-border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ds-link);
+    outline-offset: 2px;
+  }
+}
+
+.ads-raised {
+  box-shadow: var(--ds-shadow-raised);
+}
+
+.ads-overlay {
+  box-shadow: var(--ds-shadow-overlay);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes drift-pulse {
+  0%, 100% {
+    opacity: 1;
+    stroke-opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+    stroke-opacity: 0.45;
+  }
+}
+
+.animate-drift-pulse {
+  animation: drift-pulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-drift-pulse {
+    animation: none;
+  }
+}
+
+/* Crisp custom range input aligned with ADS tokens */
+input[type="range"].ads-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--ds-background-neutral-hovered);
+  outline: none;
+}
+
+input[type="range"].ads-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--ds-background-brand-bold);
+  border: 2px solid var(--ds-surface);
+  box-shadow: var(--ds-shadow-raised);
+  cursor: pointer;
+}
+
+input[type="range"].ads-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--ds-background-brand-bold);
+  border: 2px solid var(--ds-surface);
+  box-shadow: var(--ds-shadow-raised);
+  cursor: pointer;
+}
